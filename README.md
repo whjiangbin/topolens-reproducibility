@@ -1,56 +1,25 @@
 # Reproducibility package — "Topology-Aware Strong-Lens Detection in Euclid DR1"
 
-Reproducibility package. This directory contains the materials needed to verify
-every quantitative claim in the manuscript **without network access, without a
-GPU, and without the training data or trained weights**. It is deliberately kept
-small (≈ 8 MB): no images, no model checkpoints, no Euclid data products are
-included. Those remain available from the Euclid Science Archive and are not
-needed to check the paper's numbers.
+Versioned reproducibility snapshot (release **v1.0** of this repository).
+This directory contains the materials needed to verify every quantitative claim
+in the manuscript **without network access, without a GPU, and without the
+training data or trained weights**. It is kept small (≈ 25 MB): no images, no
+model checkpoints and no Euclid data products are stored in the repository
+tree. The trained weights of all 21 runs are provided separately as
+`weights.tar.gz` attached to release v1.0 (see "Trained weights" below).
+Euclid data products remain available from the Euclid Science Archive and are
+not needed to check the paper's numbers.
 
-## What is here
-
-```
-verify_paper.py        <- RUN THIS FIRST. Re-derives every number in the paper
-                          from runs/*.json and checks it against the value
-                          printed in the manuscript. Requires only numpy.
-runs/                  <- 121 raw per-run JSON result files written at run time
-  val_<variant>_s<seed>.json   (21 files) val-threshold recomputation:
-                          thresholds, completeness curves C(theta_E), C(SNR),
-                          C(1-2"), second-emulator C', one-factor sim3
-  val_recA_all.json     per-seed RecA at val and test thresholds, all 7 variants
-  xstats.json           X val/test counts, per-seed pass counts, score quantiles, KS
-  comp12_cluster.json   host-clustered bootstrap of C'(1-2"), PSF peak ratio
-  round8.json           paired host-cluster bootstrap of C'(full)-C'(single)
-                        (fixed and refitted thresholds) + validation-threshold
-                        refitting uncertainty of RecA and the X-test pass rate
-  paired_boot.json      paired bootstrap dAUC / dAP / dR@1000 + CIs
-  fig_curves_val.json   aggregation behind Figure 3 (val and test protocols)
-  channel_stats.json    luminance/channel statistics of blue vs grey arcs
-  <variant>_s<seed>.json, *_scores*.json, *_curve*.json, *_selftest.json,
-  *_sim3_*.json         original per-seed metric / score / curve / self-test files
-*.py                   <- full source: training, evaluation, emulators, statistics
-  topolens.py           single-file model + training + evaluation + injectors
-  run_grid.py, run_grid_gpu.py   launch the 21 runs (20 epochs x 120 steps)
-  curve.py, curve2.py, curve3.py completeness: training emulator / second
-                          parametric emulator / one-factor decomposition
-  val_recompute.py, val_recA_all.py, agg_val.py, fig_curves_val.py
-                        val-threshold recomputation and aggregation
-  xstats.py, comp12_cluster.py, paired_boot.py, chan_stats.py, selftest.py
-                        the statistical checks quoted in the paper
-  round8_analysis.py    paired C' cluster bootstrap + threshold-refit intervals
-grid_gpu*.log           <- training logs, all 21 runs; per-epoch metrics for the
-                          final epochs of each run (early lines lost to stdout
-                          buffering); every run ends at ep 20/20 with rc=0
-valrec_g*.log,
-comp12c.log, xstats.log  <- recomputation / bootstrap / score-statistics logs
-index.csv               per-object split assignment (ECLIPSE id, grade, coords,
-                        Einstein radius, sky cell, split)
-```
-
-## Verify the paper's numbers (no GPU, ~1 second)
+`MANIFEST.sha256` contains a sha256 checksum for every file in this snapshot:
 
 ```bash
-cd reproducibility
+sha256sum -c MANIFEST.sha256
+```
+
+## How to verify (no GPU, ~1 second)
+
+```bash
+tar -xzf reproducibility.tar.gz && cd reproducibility
 python3 verify_paper.py
 ```
 
@@ -63,16 +32,95 @@ host-clustered bootstrap, the paired host-cluster interval of the C′ ordering
 inversion, and the threshold-refitting uncertainties. It also verifies the
 dataset split against Table 1 (X val/test 221/247, A val/test 654/630, zero
 sky-cell overlap between the X validation and test pools) and the training
-records (all 21 runs reach epoch 20/20 and exit rc=0; 20 epochs × 120 steps =
-2,400 steps). Every line shows the
-recomputed value, the manuscript
-value, and the underlying per-seed numbers. It ends with `ALL CHECKS PASS`.
+records: the original logs (all 21 runs reach epoch 20/20 and exit rc=0;
+20 epochs × 120 steps = 2,400 steps), the complete per-epoch rerun record
+(sec. 12: all 20 epochs present for every run in `rerun_logs/`), and the
+run-by-run comparison `rerun_metrics_compare.json` (6 deterministic runs
+reproduced exactly; 15 stochastic runs within run-to-run scatter). Every line
+shows the recomputed value, the manuscript value, and
+the underlying per-seed numbers. It ends with `ALL CHECKS PASS`.
 
 A referee checklist is printed at the top of the output, mapping the sections
 of the verification to the manuscript items usually asked for: data split
-(sec. 10 → Table 1), 2,400-step training records (sec. 11 → `grid_gpu*.log`),
-Tables 3–5 (sec. 3, sec. 1/2/6, sec. 4), and the bootstrap results
-(sec. 7/8/9). `verification_output.txt` is the output of the last run.
+(sec. 10 → Table 1), 2,400-step training records (sec. 11 → `grid_gpu*.log`,
+`rerun_logs/`), Tables 3–5 (sec. 3, sec. 1/2/6, sec. 4), and the bootstrap
+results (sec. 7/8/9). `verification_output.txt` is the output of the last run.
+
+## What is here (item-by-item mapping to the paper's Data Availability)
+
+| Paper item | Where |
+|---|---|
+| (i) source code + exact configuration | `topolens.py` (single-file model/training/eval/injectors), `run_grid.py`, `run_grid_gpu.py` |
+| (ii) per-run summaries (21 runs) | `runs/<variant>_s<seed>.json` |
+| (ii) per-object scores (all 21 runs) | `runs/<variant>_s<seed>_scores.json` (A-test, X-test, C), `_scores2.json` (adds X-val) |
+| (ii) sky-cell split + index | `index.csv` (17,663 systems: id, grade, coords, θ_E, sky cell, split) |
+| (iii) emulators + per-seed outputs | `curve.py`, `curve2.py`, `curve3.py`, `curve_driver.py`, `runs/*_curve*.json`, `runs/*_sim3_*.json` |
+| (iv) box-label construction | `topolens.py` (analytic box construction, paper §Model) |
+| (v) trained weights, 21 runs | **release asset `weights.tar.gz`** (not in the tree) |
+| (vi) bootstrap / robustness scripts + inputs | `paired_boot.py` + `runs/paired_boot.json`, `round8_analysis.py` + `runs/round8.json`, `comp12_cluster.py` + `runs/comp12_cluster.json`, `val_recompute.py` + `runs/val_*.json`, `xstats.py` + `runs/xstats.json`, `val_recA_all.py` + `runs/val_recA_all.json` |
+| (vii) self-tests | `selftest.py`, `runs/*_selftest.json` |
+| (viii) candidate materials (§ Pilot) | `candidates/` — see below |
+
+### `candidates/`
+
+- `shortlist.csv` — the 48-candidate shortlist (grade, rank, ECLIPSE uid, RA,
+  Dec, heuristic score)
+- `candidates_48_detail.csv` — per-candidate detail (expert/ensemble/net
+  scores, tile, mer id, coverage across catalogues, published hits)
+- `scores_all.csv` — heuristic scores for all graded objects
+- `spectra_check_7.json`, `nisp_spectra_check_7_summary.csv` — NISP
+  slitless-spectroscopy query results for the seven high-priority candidates
+- `lit_crossmatch_result.json` — per-candidate matches against the 21
+  published catalogues; `lit_cands48.json` — literature-candidate metadata
+- `cats/` — the 21 published catalogue files used in the cross-match
+- `scripts/` — the NISP query, catalogue fetch, cross-match and coverage
+  scripts (`nisp_desi_spec_check.py`, `analyze_spec7.py`, `fetch_cat.py`,
+  `batch_fetch_cats.py`, `vizier_cats.py`, `vizier_wide.py`,
+  `coverage_check.py`)
+
+## Training logs: disclosure and complete record
+
+**Limitation of the original record.** The original training stdout was
+captured by a wrapper that retained only the tail of each run's output
+(`run_grid_gpu.py` stores `r.stdout[-600:]` per run). The archived original
+logs (`grid_gpu*.log`, `valrec_g*.log`) therefore record the final epochs and
+the summaries of all 21 runs (every run ends at ep 20/20 with rc=0) but are
+**missing early-epoch lines**. We state this limitation explicitly rather
+than claim a complete original stdout record.
+
+**Complete record (unbuffered re-run).** To provide a complete, auditable
+per-epoch record, the full 21-run grid was re-executed on 2026-11-29 with
+identical seeds, code and configuration and with unbuffered logging
+(`python3 -u`, one log file per run):
+
+```
+rerun_logs/rr_<variant>_s<seed>_train.log   per-epoch training lines (20 epochs x 120 steps)
+rerun_logs/rr_<variant>_s<seed>_eval.log    evaluation output
+rerun_metrics_compare.json                  original vs re-run summary, run by run
+```
+
+Outcome: the re-run reproduced **exactly** the six runs whose training is
+deterministic on this hardware (`single`, `no_topo`: identical summaries,
+byte-identical checkpoints). The five injection-trained variants involve
+stochastic augmentation whose randomness is not fully pinned by the seed, so
+their re-runs differ **within run-to-run scatter**: the three-seed mean of
+every summary metric agrees with the released value to within 0.028, well
+inside the seed-to-seed spread, and the variant ordering of Table 3 is
+unchanged. Run-by-run values are in `rerun_metrics_compare.json`. The released
+weights remain the original ones, and every released per-object score file was
+computed from them. The re-run logs document the complete training procedure;
+for the fifteen stochastic runs they are a record of the procedure rather than
+of the original trajectories.
+
+## Trained weights (release asset)
+
+`weights.tar.gz` (≈ 230 MB) is attached to release v1.0 and contains the
+21 checkpoints `runs/<variant>_s<seed>.pt` of the original runs, from which
+every released per-object score file was computed.
+
+```
+sha256(weights.tar.gz) = ff748a08f5e7324021f66163ae5d47b0468a48516d8daffac1ca85acac901aec
+```
 
 ## Regenerate from scratch (GPU, optional)
 
@@ -91,9 +139,9 @@ python3 comp12_cluster.py        # host-clustered bootstrap of C'(1-2")
 python3 round8_analysis.py       # paired C' cluster bootstrap + threshold-refit
 ```
 
-`run_grid.py` records every loss term for every epoch (20 epochs × 120 steps)
-of all 21 runs; the exact configuration is in `run_config.json`-equivalent
-arguments at the top of the launch scripts and in the printed log headers.
+The exact configuration of every run is in the arguments at the top of the
+launch scripts and in the printed log headers; each run trains for 20 epochs
+of 120 steps (2,400 steps total).
 
 ## Note on paths
 
