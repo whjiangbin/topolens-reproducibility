@@ -1,6 +1,6 @@
 # Reproducibility package — "Topology-Aware Strong-Lens Detection in Euclid DR1"
 
-Anonymous review copy. This directory contains the materials needed to verify
+Reproducibility package. This directory contains the materials needed to verify
 every quantitative claim in the manuscript **without network access, without a
 GPU, and without the training data or trained weights**. It is deliberately kept
 small (≈ 8 MB): no images, no model checkpoints, no Euclid data products are
@@ -95,9 +95,8 @@ python3 round8_analysis.py       # paired C' cluster bootstrap + threshold-refit
 of all 21 runs; the exact configuration is in `run_config.json`-equivalent
 arguments at the top of the launch scripts and in the printed log headers.
 
-## Anonymisation
+## Note on paths
 
-All author names, affiliations, and e-mail addresses have been removed. Paths in
-the logs have been sanitised to `/home/USER/`. The repository is hosted
-anonymously for the review period and will be made public under the authors'
-names (with a versioned DOI) upon acceptance.
+Paths inside the recorded training logs have been sanitised to `/home/USER/`
+(the logs were produced on the authors' training server). This does not affect
+any number verified by `verify_paper.py`.
