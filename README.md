@@ -96,21 +96,33 @@ identical seeds, code and configuration and with unbuffered logging
 ```
 rerun_logs/rr_<variant>_s<seed>_train.log   per-epoch training lines (20 epochs x 120 steps)
 rerun_logs/rr_<variant>_s<seed>_eval.log    evaluation output
-rerun_metrics_compare.json                  original vs re-run summary, run by run
+rerun_runs/<variant>_s<seed>.json          the re-run's 21 evaluation summaries
+rerun_metrics_compare.json                  per-run diffs and 3-seed mean deviations
+rerun_consistency.txt / .json               per-variant, per-metric original vs re-run,
+                                            with seed standard deviations (paper Table 7)
+make_rerun_consistency.py                   regenerates the two consistency files
 ```
 
 Outcome: the re-run reproduced **exactly** the six runs whose training is
 deterministic on this hardware (`single`, `no_topo`: identical summaries,
 byte-identical checkpoints). The five injection-trained variants involve
 stochastic augmentation whose randomness is not fully pinned by the seed, so
-their re-runs differ **within run-to-run scatter**: the three-seed mean of
-every summary metric agrees with the released value to within 0.028, well
-inside the seed-to-seed spread, and the variant ordering of Table 3 is
-unchanged. Run-by-run values are in `rerun_metrics_compare.json`. The released
-weights remain the original ones, and every released per-object score file was
-computed from them. The re-run logs document the complete training procedure;
-for the fifteen stochastic runs they are a record of the procedure rather than
-of the original trajectories.
+their re-runs differ at the run-to-run level. Rather than hide the differences
+behind one bound, `rerun_consistency.txt` gives, for every variant and metric,
+the original three-seed mean, the re-run mean, their difference, and the seed
+standard deviation. For the threshold-independent AUC the largest shift is
++0.0058 (w/o orientation+curvature), 1.27x that model's seed scatter; all other
+AUC shifts are below 0.4x scatter. Across all variant/metric pairs the largest
+mean difference is 0.027 (pooled AP), and a few secondary thresholded metrics
+exceed one seed scatter (up to 2.1x for R@1000 of the w/o-orientation+curvature
+variant). The headline full-vs-single AUC difference of +0.002 +/- 0.012 becomes
++0.000 +/- 0.016 in the re-run: still unresolved, so the central conclusion is
+unchanged. Only near-tied variants swap order; the clear separations (no_syn
+leading, gray/no_topo trailing) are preserved. The released weights remain the
+original ones, and every released per-object score file was computed from them.
+The re-run logs document the complete training procedure; for the fifteen
+stochastic runs they are a record of the procedure rather than of the original
+trajectories.
 
 ## Trained weights (release asset)
 
