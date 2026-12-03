@@ -1,107 +1,116 @@
-Repository: reproducibility/  |  source of truth: runs/*.json + training logs
-Referee checklist mapping:  data split -> sec.10 (Table 1);
-  2,400-step training records -> sec.11 (grid_gpu*.log);
-  Tables 3-5 -> sec.3 (Table 3), sec.1/2/6 (Table 4), sec.4 (Table 5);
-  bootstrap results -> sec.7/8/9.
+Repository: reproducibility/  |  source of truth: rerun_runs_v11/*.json
+Pinned release: v1.1 (corrected label-shift implementation).
 
-1. RecA at the validation-calibrated threshold (val_recA_all.json) [Table 4]
-  [OK] RecA_val single                    recomputed +0.5545   paper +0.5540
-        per-seed: [0.555556, 0.568254, 0.539683]  mean+/-sd 0.554+/-0.012
-  [OK] RecA_val no_topo                   recomputed +0.3164   paper +0.3160
-        per-seed: [0.339683, 0.331746, 0.277778]  mean+/-sd 0.316+/-0.028
-  [OK] RecA_val no_ltr                    recomputed +0.4492   paper +0.4490
-        per-seed: [0.490476, 0.425397, 0.431746]  mean+/-sd 0.449+/-0.029
-  [OK] RecA_val no_oricur                 recomputed +0.5016   paper +0.5020
-        per-seed: [0.492063, 0.557143, 0.455556]  mean+/-sd 0.502+/-0.042
-  [OK] RecA_val no_syn                    recomputed +0.6460   paper +0.6460
-        per-seed: [0.703175, 0.633333, 0.601587]  mean+/-sd 0.646+/-0.042
-  [OK] RecA_val gray                      recomputed +0.3593   paper +0.3590
-        per-seed: [0.312698, 0.339683, 0.425397]  mean+/-sd 0.359+/-0.048
-  [OK] RecA_val full                      recomputed +0.5063   paper +0.5060
-        per-seed: [0.560317, 0.501587, 0.457143]  mean+/-sd 0.506+/-0.042
+1. Threshold-free metrics (Table 6, tab:abl): AUC / AP / R@1e3
+  [OK] AUC single                     recomputed +0.8149   paper +0.8150
+  [OK] AUC single_no_syn              recomputed +0.8937   paper +0.8940
+  [OK] AUC no_topo                    recomputed +0.7458   paper +0.7460
+  [OK] AUC no_ltr                     recomputed +0.8220   paper +0.8220
+  [OK] AUC no_oricur                  recomputed +0.8355   paper +0.8360
+  [OK] AUC no_syn                     recomputed +0.8726   paper +0.8730
+  [OK] AUC gray                       recomputed +0.7502   paper +0.7500
+  [OK] AUC full                       recomputed +0.8295   paper +0.8300
+  [OK] AP single                      recomputed +0.2412   paper +0.2410
+  [OK] AP single_no_syn               recomputed +0.3810   paper +0.3810
+  [OK] AP no_topo                     recomputed +0.1419   paper +0.1420
+  [OK] AP no_ltr                      recomputed +0.1885   paper +0.1890
+  [OK] AP no_oricur                   recomputed +0.2020   paper +0.2020
+  [OK] AP no_syn                      recomputed +0.2879   paper +0.2880
+  [OK] AP gray                        recomputed +0.1379   paper +0.1380
+  [OK] AP full                        recomputed +0.1807   paper +0.1810
+  [OK] R1e3 single                    recomputed +0.3714   paper +0.3710
+  [OK] R1e3 single_no_syn             recomputed +0.5116   paper +0.5120
+  [OK] R1e3 no_topo                   recomputed +0.2460   paper +0.2460
+  [OK] R1e3 no_ltr                    recomputed +0.3148   paper +0.3150
+  [OK] R1e3 no_oricur                 recomputed +0.3540   paper +0.3540
+  [OK] R1e3 no_syn                    recomputed +0.4228   paper +0.4230
+  [OK] R1e3 gray                      recomputed +0.2735   paper +0.2740
+  [OK] R1e3 full                      recomputed +0.3259   paper +0.3260
 
-2. Paired RecA difference full - baseline (same file, per-seed pairing)
-  [OK] dRecA_val (mean)                   recomputed -0.0481   paper -0.0480
-        per-seed diff: [np.float64(0.004762), np.float64(-0.066667), np.float64(-0.08254)]  mean+/-sd -0.048+/-0.038
-  [OK] dRecA_test (mean)                  recomputed -0.0048   paper -0.0050
-        per-seed diff: [np.float64(0.007937), np.float64(0.012698), np.float64(-0.034921)]
+2. RecA at the validation-calibrated threshold (Table 6, tab:abl)
+  [OK] RecA_val single                recomputed +0.5545   paper +0.5540
+  [OK] RecA_val single_no_syn         recomputed +0.7725   paper +0.7720
+  [OK] RecA_val no_topo               recomputed +0.3159   paper +0.3160
+  [OK] RecA_val no_ltr                recomputed +0.4598   paper +0.4600
+  [OK] RecA_val no_oricur             recomputed +0.5222   paper +0.5220
+  [OK] RecA_val no_syn                recomputed +0.6265   paper +0.6260
+  [OK] RecA_val gray                  recomputed +0.3159   paper +0.3160
+  [OK] RecA_val full                  recomputed +0.5069   paper +0.5070
 
-3. C(1-2'') training emulator, val threshold (val_*.json) [Table 3, C column]
-  [OK] C_train single                     recomputed +0.8378   paper +0.8380
-  [OK] C_train no_topo                    recomputed +0.7902   paper +0.7900
-  [OK] C_train no_ltr                     recomputed +0.9333   paper +0.9330
-  [OK] C_train no_oricur                  recomputed +0.9478   paper +0.9480
-  [OK] C_train no_syn                     recomputed +0.0484   paper +0.0480
-  [OK] C_train gray                       recomputed +0.6437   paper +0.6440
-  [OK] C_train full                       recomputed +0.9357   paper +0.9360
+3. Paired RecA difference full - single
+  [OK] dRecA_val (mean)               recomputed -0.0476   paper -0.0480
+  [OK] dRecA_test (mean)              recomputed +0.0127   paper +0.0130
 
-4. C'(1-2'') second parametric emulator (val_*.json) [Table 5]
-  [OK] C2_sim2 full                       recomputed +0.1154   paper +0.1150
-  [OK] C2_sim2 single                     recomputed +0.3133   paper +0.3130
-  [OK] C2_sim2 no_topo                    recomputed +0.1281   paper +0.1280
-  [OK] C2_sim2 no_syn                     recomputed +0.0438   paper +0.0440
+4. C(1-2'') training emulator, val threshold (Table 6, last column)
+  [OK] C_train single                 recomputed +0.8138   paper +0.8140
+  [OK] C_train single_no_syn          recomputed +0.0947   paper +0.0950
+  [OK] C_train no_topo                recomputed +0.7509   paper +0.7510
+  [OK] C_train no_ltr                 recomputed +0.8904   paper +0.8900
+  [OK] C_train no_oricur              recomputed +0.9140   paper +0.9140
+  [OK] C_train no_syn                 recomputed +0.0560   paper +0.0560
+  [OK] C_train gray                   recomputed +0.6320   paper +0.6320
+  [OK] C_train full                   recomputed +0.9018   paper +0.9020
 
-5. One-factor completeness, val threshold (val_*.json -> sim3.<factor>.val)
-  [OK] sim3 full/prof                     recomputed +0.9872   paper +0.9870
-  [OK] sim3 full/win                      recomputed +0.9650   paper +0.9650
-  [OK] sim3 full/col                      recomputed +0.2674   paper +0.2670
-  [OK] sim3 full/psf                      recomputed +0.9451   paper +0.9450
-  [OK] sim3 single/prof                   recomputed +0.9628   paper +0.9630
-  [OK] sim3 single/win                    recomputed +0.9200   paper +0.9200
-  [OK] sim3 single/col                    recomputed +0.2242   paper +0.2240
-  [OK] sim3 single/psf                    recomputed +0.8474   paper +0.8470
+5. C'(1-2'') second emulator (Table 8, tab:sim2)
+  [OK] C2_sim2 full                   recomputed +0.0713   paper +0.0710
+  [OK] C2_sim2 single                 recomputed +0.3089   paper +0.3090
+  [OK] C2_sim2 no_topo                recomputed +0.1400   paper +0.1400
+  [OK] C2_sim2 no_syn                 recomputed +0.0542   paper +0.0540
 
-6. X-test pass rate at val-derived threshold (xstats.json) [Table 4]
-  [OK] X-pass full                        recomputed +0.1404   paper +0.1400
-        counts/247: [38, 38, 28]  mean+/-sd 0.140+/-0.019
-  [OK] X-pass single                      recomputed +0.1619   paper +0.1620
-        counts/247: [38, 46, 36]  mean+/-sd 0.162+/-0.017
+6. One-factor completeness, val threshold
+  [OK] sim3 full/prof                 recomputed +0.9819   paper +0.9820
+  [OK] sim3 full/win                  recomputed +0.9662   paper +0.9660
+  [OK] sim3 full/col                  recomputed +0.2816   paper +0.2820
+  [OK] sim3 full/psf                  recomputed +0.9370   paper +0.9370
+  [OK] sim3 single/prof               recomputed +0.9459   paper +0.9460
+  [OK] sim3 single/win                recomputed +0.8848   paper +0.8850
+  [OK] sim3 single/col                recomputed +0.1554   paper +0.1550
+  [OK] sim3 single/psf                recomputed +0.7831   paper +0.7830
 
-7. Paired bootstrap metric differences (paired_boot.json) [Table 3, paired cols]
-  [OK] dAUC (mean)                        recomputed +0.0021   paper +0.0020
-        CI: [-0.0131, 0.0169]
-  [OK] dAP (mean)                         recomputed -0.0574   paper -0.0570
-        CI: [-0.0718, -0.0436]
-  [OK] dR1000 (mean)                      recomputed -0.0493   paper -0.0490
-        CI: [-0.0686, -0.0293]
+7. X-test pass rate at val-derived threshold (Table 7, tab:val)
+  [OK] X-pass full                    recomputed +0.1228   paper +0.1230
+        counts/247: [31, 32, 28]
+  [OK] X-pass single                  recomputed +0.1619   paper +0.1620
+        counts/247: [38, 46, 36]
 
-8. Host-clustered uncertainty of C'(1-2'') (comp12_cluster.json)
-        n_inj=1546  n_hosts_used=246  peak_ratio median=0.979 [0.903,0.992]
-        (paper quotes the median 0.98 and the 5-95 pct range 0.90-0.99
-         as measured; no conversion into per-injection or tail claims)
+8. Paired bootstrap metric differences (paired_boot.json)
+  [OK] dAUC (mean)                    recomputed +0.0146   paper +0.0150
+        CI: [-0.0087, 0.0367]
+  [OK] dAP (mean)                     recomputed -0.0604   paper -0.0600
+        CI: [-0.0829, -0.04]
+  [OK] dR1000 (mean)                  recomputed -0.0465   paper -0.0460
+        CI: [-0.0725, -0.019]
+  [OK] dAUC full-vs-noSyn             recomputed -0.0643   paper -0.0640
+        CI: [-0.0843, -0.0441]
+  [OK] dAUC CNN-vs-noSyn              recomputed -0.0783   paper -0.0780
+        CI: [-0.1013, -0.0562]
 
-9. Round-8 additions (round8.json)
-  [OK] C2_sim2 full (round8 replay)       recomputed +0.1147   paper +0.1150
-  [OK] C2_sim2 single (round8 replay)     recomputed +0.3135   paper +0.3130
-        paired C'(full)-C'(single) fixed-thr mean CI: [-0.23, -0.168]
-        paired C'(full)-C'(single) refit-thr mean CI: [-0.255, -0.136]
-        [OK] both paired C' intervals exclude zero (paper claim)
-        paired RecA diff incl. refit: mean -0.054  CI [-0.127, 0.025] (paper: -0.054, [-0.127,+0.025])
-        [OK] refit-inclusive paired RecA CI includes zero (paper claim)
-        [OK] RecA refit sd single in [0.041, 0.046] (paper: 0.04-0.05)
-        [OK] RecA refit sd full in [0.044, 0.051] (paper: 0.04-0.05)
-        [OK] X-pass refit sd range [0.017, 0.029] within paper 0.017-0.029
+9. Host-clustered uncertainty of C' (comp12_cluster.json)
+        n_inj=1546 n_hosts_used=246 peak_ratio median=0.979 [0.903,0.992]
+        per-seed half-width 0.020-0.043 (paper: 0.020-0.043)
 
-10. Data split (Table 1; xstats.json counts + sky-cell disjointness)
-  [OK] X_val    count=221  paper (Table 1)=221
-  [OK] X_test   count=247  paper (Table 1)=247
-  [OK] A_val    count=654  paper (Table 1)=654
-  [OK] A_test   count=630  paper (Table 1)=630
-  [OK] X val/test sky-cell overlap = 0 (paper: pools from disjoint cells)
-        cells holding X objects: 31 val / 30 test (out of 38 val / 38 test cells)
+10. Round-8 additions (round8.json)
+        paired C' fixed-thr CI: [-0.265, -0.199]
+        paired C' refit-thr CI: [-0.283, -0.17]
+        [OK] both paired C' intervals exclude zero
+        refit-inclusive paired RecA diff: mean -0.043 CI [-0.121, 0.047] (paper: -0.043, [-0.121,+0.047])
+        [OK] refit-inclusive RecA CI includes zero
 
-11. Training records (grid_gpu*.log): 20 epochs per run, 21 runs, rc=0
-  [OK] all 21 expected runs (7 variants x 3 seeds) have epoch lines in logs
-  [OK] every logged run reaches epoch 20/20
-        note: the logs retain the final epochs of each run (150 epoch lines
-        in total; earlier lines were lost to stdout buffering at launch.
-        The epoch budget itself (20) was fixed in run_grid.py before the
-        launch, every run ends at ep 20/20 and exits rc=0, and the
-  [OK] 21 training jobs all exited rc=0
-        20 epochs x 120 steps/epoch (run_grid.py config) = 2,400 steps,
-        matching the paper's 'at each of 20 epochs of 120 steps, 2,400 steps
-        in total'. The evaluation JSONs in sec. 1-9 were produced by the
-        evaluation step that immediately followed these same training jobs.
+11. Cell-level cluster bootstrap of dAP (round4_analysis.json)
+  [OK] dAP cell (mean)                recomputed -0.0604   paper -0.0600
+        point CI: [-0.0764, -0.0463]
+        cell  CI: [-0.0752, -0.0466]
 
-================================================================
+12. Data split (Table 1; xstats.json is version-independent)
+  [OK] X_val    count=221 paper=221
+  [OK] X_test   count=247 paper=247
+  [OK] A_val    count=654 paper=654
+  [OK] A_test   count=630 paper=630
+        X val/test sky-cell overlap = 0 (paper: 0)
+
+13. Complete per-epoch record (v11_*_train.log): all 20 epochs
+  [OK] all 24 runs have a complete per-epoch log (epochs 1-20)
+
+====================================================================
 ALL CHECKS PASS
+====================================================================
